@@ -11,9 +11,8 @@ import net.minecraft.world.item.Items;
 
 public class TotemSlotMod implements ClientModInitializer {
 
-    // Слот в инвентаре игрока:
-    // 9..17 — верхний ряд (9 = 1-я ячейка, 17 = 9-я/правая).
-    // На твоём скрине курсор в правой ячейке -> 17.
+    // Индекс в PlayerInventory:
+    // 9..17 — верхний ряд (9 = 1-я, 17 = 9-я/правая).
     private static final int TARGET_SLOT = 17;
 
     private int cooldown = 0;
@@ -54,8 +53,8 @@ public class TotemSlotMod implements ClientModInitializer {
         int fromSlot = invIndexToContainerSlot(totemInvIndex);
         int toSlot   = invIndexToContainerSlot(TARGET_SLOT);
 
-        // Защита: не кликаем по крафт-сетке (слоты окна 0..4)
-        if (fromSlot < 5 || toSlot < 5) return;
+        // Жёсткая защита: трогаем только слоты инвентаря/хотбара (9..44)
+        if (fromSlot < 9 || toSlot < 9 || fromSlot > 44 || toSlot > 44) return;
 
         client.gameMode.handleInventoryMouseClick(
                 player.inventoryMenu.containerId,
@@ -66,11 +65,13 @@ public class TotemSlotMod implements ClientModInitializer {
                 toSlot, 0, ClickType.PICKUP, player
         );
 
-        // Пауза, чтобы не было мигания/спама
         cooldown = 4;
     }
 
+    // PlayerInventory (0..35) -> слот в PlayerScreenHandler
+    // 0..8   (хотбар)        -> 36..44
+    // 9..35  (основной инв.) -> 9..35 (номер совпадает!)
     private static int invIndexToContainerSlot(int invIndex) {
-        return invIndex <= 8 ? 36 + invIndex : invIndex - 9;
+        return invIndex <= 8 ? 36 + invIndex : invIndex;
     }
 }
