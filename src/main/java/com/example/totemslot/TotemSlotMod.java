@@ -11,15 +11,23 @@ import net.minecraft.world.item.Items;
 
 public class TotemSlotMod implements ClientModInitializer {
 
-    // Индекс слота в инвентаре игрока:
-    // 0..8 = хотбар, 9..17 = верхний ряд, 18..26 = средний, 27..35 = нижний.
-    private static final int TARGET_SLOT = 9;
+    // Слот в инвентаре игрока:
+    // 9..17 — верхний ряд (9 = 1-я ячейка, 17 = 9-я/правая).
+    // На твоём скрине курсор в правой ячейке -> 17.
+    private static final int TARGET_SLOT = 17;
+
+    private int cooldown = 0;
 
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.gameMode == null) return;
             if (!(client.screen instanceof InventoryScreen)) return;
+
+            if (cooldown > 0) {
+                cooldown--;
+                return;
+            }
 
             LocalPlayer player = client.player;
             ItemStack target = player.getInventory().getItem(TARGET_SLOT);
@@ -30,7 +38,7 @@ public class TotemSlotMod implements ClientModInitializer {
         });
     }
 
-    private static void pullTotemIntoSlot(Minecraft client, LocalPlayer player) {
+    private void pullTotemIntoSlot(Minecraft client, LocalPlayer player) {
         if (client.gameMode == null) return;
 
         int totemInvIndex = -1;
@@ -46,6 +54,9 @@ public class TotemSlotMod implements ClientModInitializer {
         int fromSlot = invIndexToContainerSlot(totemInvIndex);
         int toSlot   = invIndexToContainerSlot(TARGET_SLOT);
 
+        // Защита: не кликаем по крафт-сетке (слоты окна 0..4)
+        if (fromSlot < 5 || toSlot < 5) return;
+
         client.gameMode.handleInventoryMouseClick(
                 player.inventoryMenu.containerId,
                 fromSlot, 0, ClickType.PICKUP, player
@@ -54,11 +65,11 @@ public class TotemSlotMod implements ClientModInitializer {
                 player.inventoryMenu.containerId,
                 toSlot, 0, ClickType.PICKUP, player
         );
+
+        // Пауза, чтобы не было мигания/спама
+        cooldown = 4;
     }
 
-    // Инвентарь (0..35) -> слот в PlayerScreenHandler
-    // 0..8 (хотбар) -> 36..44
-    // 9..35 (основной) -> 0..26
     private static int invIndexToContainerSlot(int invIndex) {
         return invIndex <= 8 ? 36 + invIndex : invIndex - 9;
     }
