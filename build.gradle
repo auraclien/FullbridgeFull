@@ -11,12 +11,15 @@ base {
 }
 
 repositories {
-    // Fabric API / Loom уже подключены через pluginManagement
+    mavenCentral()
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.minecraft_version}+build.1:v2"
+
+    // Для 1.21.11 используем официальные Mojang mappings
+    mappings loom.officialMojangMappings()
+
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
@@ -41,5 +44,15 @@ java {
 jar {
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+// Локальный запуск клиента с модом: ./gradlew runClient
+loom {
+    runs {
+        client {
+            client()
+            ideConfigGenerated = true
+        }
     }
 }
