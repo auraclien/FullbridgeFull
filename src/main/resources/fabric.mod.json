@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "totemslot",
+  "version": "${version}",
+  "name": "Totem Slot",
+  "description": "Автоматически кладёт тотем в выбранный слот и ставит курсор на него при открытии инвентаря.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.totemslot.TotemSlotMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
